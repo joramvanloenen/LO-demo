@@ -21,16 +21,24 @@
 .galaxy-only .wall,.galaxy-only .reading,.galaxy-only .caption,.galaxy-only .chapter-label,.galaxy-only .motif{visibility:hidden}.galaxy-only #cosmos{opacity:1}.galaxy-only:after{box-shadow:inset 0 0 65px #0005;background:none}
 .projection #cosmos{opacity:.55}
 @media(max-width:800px){.galaxy-controls{gap:12px;flex-wrap:wrap;font-size:10px}.galaxy-controls>.label{display:none}.galaxy-controls input{width:65px}.galaxy-controls label{gap:5px}}
+
+html,body{height:100%;overflow:hidden;background:#030406}
+main{padding:0;max-width:none;height:100dvh;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;width:100%;aspect-ratio:auto;border:0;border-radius:0;background:#030406}
+#cosmos{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.85;pointer-events:none}
+.wall{z-index:1;background:none}
+.stage:after{box-shadow:inset 0 0 70px #0005;background:linear-gradient(180deg,#0002,transparent 35%,transparent 65%,#0007)}
+.panel{background:#080b10b8}.panel:not(.lit){color:#727780;border-color:#ffffff12}
+.reading,.caption,.chapter-label{z-index:6}.caption{text-shadow:0 2px 6px black}
+.minimal-controls{display:flex;align-items:center;gap:22px;padding:15px 25px;background:#0b0d11;border-top:1px solid #ffffff15;flex-shrink:0}
+.minimal-controls .switch{flex-shrink:0}.minimal-controls .play{flex-shrink:0}.minimal-controls .seek{width:100%}
+@media(max-width:800px){main{padding:0}.stage{aspect-ratio:auto}.minimal-controls{padding:12px;gap:12px}.switch button{font-size:11px;padding:10px 8px}.play{width:35px;height:35px}}
 </style>
 </head>
 <body>
-<header><div class="brand">LO<span>LICHTORGEL / SPATIAL STUDY</span></div><div class="topright"><span class="label">FDS · Mannheim</span><span class="label live">Prototype 03</span></div></header>
 <main>
-<div class="intro"><div><div class="label">Language, illuminated</div><h1>Words become structure.</h1><p>A choreographed study of German in an international context.</p></div><div class="switch" aria-label="Installation"><button data-mode="I">Lichtorgel I<small>3. OG</small></button><button data-mode="II" class="active">Lichtorgel II<small>2. OG</small></button></div></div>
-<section class="stage" id="stage" aria-label="Lichtorgel exhibition wall"><canvas id="cosmos"></canvas><div class="wall" id="wall"></div><div class="stage-meta"><span class="label" id="stageTitle">II / German in comparison</span><span class="label">Printed matter + projected light</span></div><div class="chapter-label" id="heading"></div><div class="motif" id="motif"></div><div class="caption" id="caption" aria-live="off"></div><div class="hint">F — fullscreen · Space — pause</div></section><div class="galaxy-controls"><span class="label">Letter galaxy</span><label>Drift <input id="galaxySpeed" type="range" min="0" max="3" step=".1" value="1" aria-label="Galaxy drift speed"><output id="speedValue">1.0×</output></label><label>Light <input id="galaxyBrightness" type="range" min=".1" max="1" step=".05" value=".7" aria-label="Galaxy brightness"><output id="brightnessValue">70%</output></label><button class="tool" id="galaxyView" aria-pressed="false">Galaxy only</button></div>
-<div class="controls"><button class="play" id="play" aria-label="Pause">Ⅱ</button><button class="icon" id="restart" aria-label="Restart">↺</button><span class="time" id="current">00:00</span><input id="seek" class="seek" type="range" min="0" max="60" step=".05" value="0" aria-label="Playback position"><span class="time">03:00</span><div class="tools"><button class="tool" id="sound" aria-pressed="false">◌ Narration off</button><button class="tool" id="projection" aria-pressed="false">Projection only</button><button class="tool" id="fullscreen">⛶ Fullscreen</button></div></div>
-<div class="below"><div><div class="label">Chapters / select to explore</div><div class="chapter-nav" id="chapters"></div></div><div class="notes"><div><div class="label" id="noteTitle">II / Sentence, meaning, context</div><p id="note"></p><div class="swatches"><i></i><i></i></div></div></div></div>
-<footer><span>FORUM DEUTSCHE SPRACHE · LICHTORGEL I & II</span><span>Illustrative content · Not the final exhibition script</span></footer>
+<section class="stage" id="stage" aria-label="Lichtorgel exhibition wall"><canvas id="cosmos" aria-hidden="true"></canvas><div class="wall" id="wall"></div><div class="chapter-label" id="heading"></div><div class="motif" id="motif"></div><div class="caption" id="caption"></div></section>
+<div class="minimal-controls"><div class="switch" aria-label="Installation"><button data-mode="I">Lichtorgel I</button><button data-mode="II" class="active">Lichtorgel II</button></div><button class="play" id="play" aria-label="Pause">Ⅱ</button><input id="seek" class="seek" type="range" min="0" max="180" step=".05" value="0" aria-label="Playback position"></div>
 </main>
 <script>
 const $=s=>document.querySelector(s),stage=$('#stage'),wall=$('#wall'),canvas=$('#cosmos'),ctx=canvas.getContext('2d');
@@ -93,11 +101,11 @@ const sentence=document.createElement('div');sentence.className='reading';stage.
 const clean=w=>w.replace(/[.,?!]/g,'');
 function tokens(s){return s.split(' ')}
 function setMode(m){
-mode=m;const d=studies[m];document.documentElement.style.setProperty('--accent',d.colors[0]);document.documentElement.style.setProperty('--second',d.colors[1]);$('#noteTitle').textContent=d.title;$('#note').textContent=d.note;$('#stageTitle').textContent=m+' / Six language studies';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+mode=m;const d=studies[m];document.documentElement.style.setProperty('--accent',d.colors[0]);document.documentElement.style.setProperty('--second',d.colors[1]);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
 words=[...new Set(d.chapters.flatMap(c=>c[2].flatMap(e=>tokens(e[0]).map(clean))))];
 wall.replaceChildren();
 panels=words.map(word=>{const p=document.createElement('div');p.className='panel';p.textContent=word;wall.append(p);return p});layoutPanels();
-$('#chapters').replaceChildren();d.chapters.forEach((c,i)=>{const b=document.createElement('button');b.className='chapter';b.innerHTML='<span>0'+(i+1)+'</span>'+c[0];b.onclick=()=>seek(i*30);$('#chapters').append(b)});$('#seek').max=duration;seek(0)}
+$('#seek').max=duration;seek(0)}
 
 function layoutPanels(){
 if(!panels.length)return;
@@ -134,22 +142,20 @@ function seek(v){t=Math.max(0,Math.min(duration-.01,Number(v)));cueIndex=-1;chap
 function render(){
 const d=studies[mode],c=Math.min(5,Math.floor(t/30)),example=Math.floor(t%30/10),phase=t%10,entry=d.chapters[c][2][example],parts=tokens(entry[0]),count=phase<1?0:phase>=5?parts.length:Math.min(parts.length,Math.ceil((phase-1)/4*parts.length));
 const key=c+':'+example+':'+count+':'+(phase>=8?1:0);
-if(c!==chapter){chapter=c;$('#heading').textContent=d.chapters[c][1];$('#heading').style.opacity=1;document.querySelectorAll('.chapter').forEach((b,i)=>b.classList.toggle('active',i===c))}
+if(c!==chapter){chapter=c;$('#heading').textContent=d.chapters[c][1];$('#heading').style.opacity=1;}
 if(cueIndex!==key){
 let previous=String(cueIndex).split(':').slice(0,2).join(':');cueIndex=key;if(previous!==c+':'+example)narrate();
 active=parts.slice(0,count).map(w=>words.indexOf(clean(w)));panels.forEach((p,i)=>{p.classList.toggle('lit',active.includes(i));p.classList.toggle('focus',active.includes(i)&&((entry[2]!==undefined&&i===words.indexOf(clean(parts[entry[2]])))||/^(nicht|Nicht|an|angerufen|anrufen|kommt|kann|kennen)$/.test(words[i])));p.classList.toggle('echo',phase>=8&&active.includes(i));p.style.setProperty('--delay',(Math.max(0,active.indexOf(i))*.045)+'s')});
 sentence.replaceChildren();parts.forEach((w,i)=>{let s=document.createElement('span');s.textContent=w+' ';s.className=i<count?'revealed':'';if(i===entry[2]||/^(nicht|Nicht)$/.test(clean(w)))s.classList.add('emphasis');sentence.append(s)});$('#caption').textContent=entry[1];$('#motif').style.opacity=0;
 }
-$('#seek').value=t;$('#current').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+$('#seek').value=t
 }
 function toggle(){playing=!playing;$('#play').textContent=playing?'Ⅱ':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play');if(!playing)cancelSpeech();else narrate()}
-$('#play').onclick=toggle;$('#restart').onclick=()=>seek(0);$('#seek').oninput=e=>seek(e.target.value);document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-$('#sound').onclick=()=>{if(!('speechSynthesis'in window)){$('#sound').textContent='Narration unavailable';return}sound=!sound;$('#sound').textContent=sound?'◉ Narration on':'◌ Narration off';$('#sound').setAttribute('aria-pressed',sound);if(sound)narrate();else cancelSpeech()};
-$('#projection').onclick=()=>{$('#projection').setAttribute('aria-pressed',stage.classList.toggle('projection'))};
-function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>{})}$('#fullscreen').onclick=fullscreen;
+$('#play').onclick=toggle;$('#seek').oninput=e=>seek(e.target.value);document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>{})}
 document.addEventListener('keydown',e=>{if(/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key.toLowerCase()==='f')fullscreen();if(e.key==='ArrowRight')seek(t+5);if(e.key==='ArrowLeft')seek(t-5)});
 
-let stars=[],galaxyTime=0,galaxySpeed=1,galaxyBrightness=.7,lastPaint=-1,viewWidth=0,viewHeight=0,dpr=1;
+let stars=[],galaxyTime=0,galaxySpeed=1,galaxyBrightness=.95,lastPaint=-1,viewWidth=0,viewHeight=0,dpr=1;
 const reducedMotion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)').matches:false;
 const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789äöüßəʃʒŋɐɛɔœøɪʊçβθðæɜʌɒ@&+*';
 const atlas=document.createElement('canvas'),atlasCtx=atlas.getContext('2d'),cell=48;
@@ -199,9 +205,6 @@ active.forEach((index,i)=>{const p=panels[index],x=parseFloat(p.style.left)/100*
 function draw(now){const dt=Math.min((now-last)/1000,.1);last=now;
 if(playing){t+=dt;if(t>=duration){t=0;cueIndex=-1;chapter=-1}render();if(!reducedMotion)galaxyTime+=dt*galaxySpeed}
 if(now-lastPaint>33||lastPaint<0){paintGalaxy();lastPaint=now}requestAnimationFrame(draw)}
-$('#galaxySpeed').oninput=e=>{galaxySpeed=Number(e.target.value);$('#speedValue').textContent=galaxySpeed.toFixed(1)+'×'};
-$('#galaxyBrightness').oninput=e=>{galaxyBrightness=Number(e.target.value);$('#brightnessValue').textContent=Math.round(galaxyBrightness*100)+'%'};
-$('#galaxyView').onclick=()=>{$('#galaxyView').setAttribute('aria-pressed',stage.classList.toggle('galaxy-only'))};
-setMode('II');requestAnimationFrame(draw);
+setMode('II');resize();requestAnimationFrame(draw);
 </script>
 </body></html>
