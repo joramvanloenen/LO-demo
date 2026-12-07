@@ -15,13 +15,19 @@
 .caption{bottom:1%;font-size:clamp(9px,.85vw,14px);min-height:2.5em}
 .chapter-nav{display:grid;grid-template-columns:repeat(3,1fr)}
 @media(max-width:800px){.panel{padding:3px}.stage{aspect-ratio:1.1}.reading{font-size:16px;left:5%;right:5%;top:77%}.caption{bottom:1%;font-size:9px}.chapter-label{top:15%;left:5%;font-size:9px}}
+
+#cosmos{opacity:.9}.wall{background:radial-gradient(ellipse at 55% 52%,#080a0e44,transparent 75%)}.panel{background:linear-gradient(135deg,#15181eef,#0c1016e8)}
+.galaxy-controls{display:flex;align-items:center;gap:26px;padding:15px 0 0;color:#969ca6;font-size:11px}.galaxy-controls label{display:flex;align-items:center;gap:10px}.galaxy-controls input{width:90px}.galaxy-controls output{font-variant-numeric:tabular-nums;width:34px}.galaxy-controls button{margin-left:auto}
+.galaxy-only .wall,.galaxy-only .reading,.galaxy-only .caption,.galaxy-only .chapter-label,.galaxy-only .motif{visibility:hidden}.galaxy-only #cosmos{opacity:1}.galaxy-only:after{box-shadow:inset 0 0 65px #0005;background:none}
+.projection #cosmos{opacity:.55}
+@media(max-width:800px){.galaxy-controls{gap:12px;flex-wrap:wrap;font-size:10px}.galaxy-controls>.label{display:none}.galaxy-controls input{width:65px}.galaxy-controls label{gap:5px}}
 </style>
 </head>
 <body>
-<header><div class="brand">LO<span>LICHTORGEL / SPATIAL STUDY</span></div><div class="topright"><span class="label">FDS · Mannheim</span><span class="label live">Prototype 02</span></div></header>
+<header><div class="brand">LO<span>LICHTORGEL / SPATIAL STUDY</span></div><div class="topright"><span class="label">FDS · Mannheim</span><span class="label live">Prototype 03</span></div></header>
 <main>
 <div class="intro"><div><div class="label">Language, illuminated</div><h1>Words become structure.</h1><p>A choreographed study of German in an international context.</p></div><div class="switch" aria-label="Installation"><button data-mode="I">Lichtorgel I<small>3. OG</small></button><button data-mode="II" class="active">Lichtorgel II<small>2. OG</small></button></div></div>
-<section class="stage" id="stage" aria-label="Lichtorgel exhibition wall"><canvas id="cosmos"></canvas><div class="wall" id="wall"></div><div class="stage-meta"><span class="label" id="stageTitle">II / German in comparison</span><span class="label">Printed matter + projected light</span></div><div class="chapter-label" id="heading"></div><div class="motif" id="motif"></div><div class="caption" id="caption" aria-live="off"></div><div class="hint">F — fullscreen · Space — pause</div></section>
+<section class="stage" id="stage" aria-label="Lichtorgel exhibition wall"><canvas id="cosmos"></canvas><div class="wall" id="wall"></div><div class="stage-meta"><span class="label" id="stageTitle">II / German in comparison</span><span class="label">Printed matter + projected light</span></div><div class="chapter-label" id="heading"></div><div class="motif" id="motif"></div><div class="caption" id="caption" aria-live="off"></div><div class="hint">F — fullscreen · Space — pause</div></section><div class="galaxy-controls"><span class="label">Letter galaxy</span><label>Drift <input id="galaxySpeed" type="range" min="0" max="3" step=".1" value="1" aria-label="Galaxy drift speed"><output id="speedValue">1.0×</output></label><label>Light <input id="galaxyBrightness" type="range" min=".1" max="1" step=".05" value=".7" aria-label="Galaxy brightness"><output id="brightnessValue">70%</output></label><button class="tool" id="galaxyView" aria-pressed="false">Galaxy only</button></div>
 <div class="controls"><button class="play" id="play" aria-label="Pause">Ⅱ</button><button class="icon" id="restart" aria-label="Restart">↺</button><span class="time" id="current">00:00</span><input id="seek" class="seek" type="range" min="0" max="60" step=".05" value="0" aria-label="Playback position"><span class="time">03:00</span><div class="tools"><button class="tool" id="sound" aria-pressed="false">◌ Narration off</button><button class="tool" id="projection" aria-pressed="false">Projection only</button><button class="tool" id="fullscreen">⛶ Fullscreen</button></div></div>
 <div class="below"><div><div class="label">Chapters / select to explore</div><div class="chapter-nav" id="chapters"></div></div><div class="notes"><div><div class="label" id="noteTitle">II / Sentence, meaning, context</div><p id="note"></p><div class="swatches"><i></i><i></i></div></div></div></div>
 <footer><span>FORUM DEUTSCHE SPRACHE · LICHTORGEL I & II</span><span>Illustrative content · Not the final exhibition script</span></footer>
@@ -112,9 +118,60 @@ $('#sound').onclick=()=>{if(!('speechSynthesis'in window)){$('#sound').textConte
 $('#projection').onclick=()=>{$('#projection').setAttribute('aria-pressed',stage.classList.toggle('projection'))};
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>{})}$('#fullscreen').onclick=fullscreen;
 document.addEventListener('keydown',e=>{if(/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key.toLowerCase()==='f')fullscreen();if(e.key==='ArrowRight')seek(t+5);if(e.key==='ArrowLeft')seek(t-5)});
-let stars=[];function resize(){let r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:500},(_,i)=>{let a=i*2.39996,rad=Math.sqrt(i/500);return{x:.5+Math.cos(a)*rad*.53,y:.49+Math.sin(a)*rad*.48,size:7+(i*7%14),char:'aəʃβœɐŋzøüɛɪçɔr'[i%17],alpha:.08+(i%7)*.025}})}new ResizeObserver(resize).observe(stage);
-function draw(now){let dt=Math.min((now-last)/1000,.1);last=now;if(playing){t+=dt;if(t>=duration){t=0;cueIndex=-1;chapter=-1}render()}let w=stage.clientWidth,h=stage.clientHeight;ctx.clearRect(0,0,w,h);for(const s of stars){ctx.font=s.size+'px Georgia';ctx.fillStyle='rgba(155,162,183,'+s.alpha+')';ctx.fillText(s.char,s.x*w,s.y*h)}
-if(active.length>1){ctx.strokeStyle=studies[mode].colors[1]+'55';ctx.lineWidth=1;ctx.beginPath();active.forEach((index,i)=>{let p=panels[index];let x=parseFloat(p.style.left)/100*w,y=parseFloat(p.style.top)/100*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();const p=panels[active[active.length-1]],x=parseFloat(p.style.left)/100*w,y=parseFloat(p.style.top)/100*h;ctx.fillStyle=studies[mode].colors[0];ctx.beginPath();ctx.arc(x,y+15,2.5,0,Math.PI*2);ctx.fill()}requestAnimationFrame(draw)}
+
+let stars=[],galaxyTime=0,galaxySpeed=1,galaxyBrightness=.7,lastPaint=-1,viewWidth=0,viewHeight=0,dpr=1;
+const reducedMotion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)').matches:false;
+const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789äöüßəʃʒŋɐɛɔœøɪʊçβθðæɜʌɒ@&+*';
+const atlas=document.createElement('canvas'),atlasCtx=atlas.getContext('2d'),cell=48;
+atlas.width=cell*16;atlas.height=cell*Math.ceil(glyphs.length/16);
+atlasCtx.fillStyle='#fff';atlasCtx.textAlign='center';atlasCtx.textBaseline='middle';atlasCtx.font='30px Arial, sans-serif';
+[...glyphs].forEach((g,i)=>atlasCtx.fillText(g,(i%16+.5)*cell,(Math.floor(i/16)+.5)*cell));
+let seed=83179;function random(){seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296}
+function gaussian(){return Math.sqrt(-2*Math.log(Math.max(.00001,random())))*Math.cos(6.283185*random())}
+function makeGalaxy(){
+seed=83179;const count=viewWidth<700?1800:3300;
+stars=Array.from({length:count},(_,i)=>{
+const core=random()<.24;
+let r=core?Math.pow(random(),.8)*.25:.08+Math.pow(random(),.7)*1.25;
+let arm=Math.floor(random()*4);
+let theta=core?random()*Math.PI*2:arm*Math.PI/2+2.9*Math.log(r+.065)+gaussian()*(.07+.10*r);
+return{r,theta,arm,core,z:gaussian()*(core?.07:.018+.012*r),phase:random()*Math.PI*2,
+orbit:.009/Math.pow(r+.20,.72),glyph:Math.floor(random()*glyphs.length),
+size:core?9+random()*9:8+random()*15,angle:random()*Math.PI*2,
+alpha:.28+random()*.65};
+});
+}
+function resize(){const r=stage.getBoundingClientRect();viewWidth=r.width;viewHeight=r.height;dpr=Math.min(devicePixelRatio||1,1.75);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);makeGalaxy();lastPaint=-1}
+new ResizeObserver(resize).observe(stage);
+function paintGalaxy(){
+const w=viewWidth,h=viewHeight;if(!w||!h)return;
+ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+const scale=Math.max(w*.61,h*.8),cx=w*.34,cy=h*.50,tilt=-.23,cos=Math.cos(tilt),sin=Math.sin(tilt);
+for(const s of stars){
+const a=s.theta+galaxyTime*s.orbit;
+const radius=s.r*(1+.012*Math.sin(a*3+galaxyTime*.018+s.phase));
+const px=Math.cos(a)*radius,py=Math.sin(a)*radius*.65+s.z;
+const x=cx+(px*cos-py*sin)*scale,y=cy+(px*sin+py*cos)*scale;
+if(x<-30||y<-30||x>w+30||y>h+30)continue;
+const angle=s.angle+a*.45+.06*Math.sin(galaxyTime*.03+s.phase),co=Math.cos(angle),si=Math.sin(angle);
+const size=s.size*Math.min(1.3,Math.max(.7,w/1250))*(1-.18*Math.min(s.r,1));
+const fade=Math.min(1,(1.4-s.r)*3);
+ctx.globalAlpha=s.alpha*fade*galaxyBrightness;
+ctx.setTransform(dpr*co,dpr*si,-dpr*si,dpr*co,dpr*x,dpr*y);
+ctx.drawImage(atlas,s.glyph%16*cell,Math.floor(s.glyph/16)*cell,cell,cell,-size/2,-size/2,size,size);
+}
+ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);
+if(active.length>1&&!stage.classList.contains('galaxy-only')){
+ctx.strokeStyle=studies[mode].colors[1]+'77';ctx.lineWidth=1;ctx.beginPath();
+active.forEach((index,i)=>{const p=panels[index],x=parseFloat(p.style.left)/100*w,y=parseFloat(p.style.top)/100*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+}
+}
+function draw(now){const dt=Math.min((now-last)/1000,.1);last=now;
+if(playing){t+=dt;if(t>=duration){t=0;cueIndex=-1;chapter=-1}render();if(!reducedMotion)galaxyTime+=dt*galaxySpeed}
+if(now-lastPaint>33||lastPaint<0){paintGalaxy();lastPaint=now}requestAnimationFrame(draw)}
+$('#galaxySpeed').oninput=e=>{galaxySpeed=Number(e.target.value);$('#speedValue').textContent=galaxySpeed.toFixed(1)+'×'};
+$('#galaxyBrightness').oninput=e=>{galaxyBrightness=Number(e.target.value);$('#brightnessValue').textContent=Math.round(galaxyBrightness*100)+'%'};
+$('#galaxyView').onclick=()=>{$('#galaxyView').setAttribute('aria-pressed',stage.classList.toggle('galaxy-only'))};
 setMode('II');requestAnimationFrame(draw);
 </script>
 </body></html>
